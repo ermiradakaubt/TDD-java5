@@ -19,8 +19,22 @@ public class TransferService {
             Long toAccount,
             double amount) {
 
-        // TODO: Te implementohet logjika
+        if (!Double.isFinite(amount) || amount <= 0) {
+            return "INVALID_AMOUNT";
+        }
+        if (!accountService.accountExists(fromAccount)) {
+            return "SOURCE_ACCOUNT_NOT_FOUND";
+        }
+        if (!accountService.accountExists(toAccount)) {
+            return "DESTINATION_ACCOUNT_NOT_FOUND";
+        }
+        if (!(accountService.getBalance(fromAccount) >= amount)) {
+            return "INSUFFICIENT_FUNDS";
+        }
 
-        return null;
+        accountService.withdraw(fromAccount, amount);
+        accountService.deposit(toAccount, amount);
+        notificationService.sendNotification(fromAccount, "Transfer completed successfully.");
+        return "SUCCESS";
     }
 }
